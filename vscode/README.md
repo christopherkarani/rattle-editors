@@ -14,7 +14,13 @@ Rattle files look like Rust, so Rust highlighting almost works. But every `requi
 
 ## VS Code
 
-Until the extension is on the Marketplace, install it from a release or build it yourself:
+Download `rattle-lang-*.vsix` from the [latest release](https://github.com/christopherkarani/rattle-editors/releases/latest) and install it:
+
+```sh
+code --install-extension rattle-lang-0.1.0.vsix
+```
+
+Or build it yourself:
 
 ```sh
 cd vscode

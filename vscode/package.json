@@ -1,10 +1,19 @@
 {
   "name": "rattle-lang",
   "displayName": "Rattle & AnTT",
-  "description": "Syntax highlighting for Rattle (.rt) with AnTT inside contracts, plus AnTT (.antt) with its language server.",
+  "description": "Highlighting for Rattle, Anthropic's verified Rust-like language, with AnTT colored inside contracts. Snippets for contracts and ghost code, and the AnTT language server for .antt proofs.",
   "version": "0.1.0",
   "publisher": "christopherkarani",
   "license": "MIT",
+  "icon": "icon.png",
+  "galleryBanner": {
+    "color": "#1e2228",
+    "theme": "dark"
+  },
+  "homepage": "https://github.com/christopherkarani/rattle-editors#readme",
+  "bugs": {
+    "url": "https://github.com/christopherkarani/rattle-editors/issues"
+  },
   "repository": {
     "type": "git",
     "url": "https://github.com/christopherkarani/rattle-editors"
@@ -12,22 +21,43 @@
   "engines": {
     "vscode": "^1.85.0"
   },
-  "categories": ["Programming Languages", "Snippets"],
-  "keywords": ["rattle", "antt", "formal verification", "proof assistant", "rust"],
+  "categories": [
+    "Programming Languages",
+    "Snippets"
+  ],
+  "keywords": [
+    "rattle",
+    "antt",
+    "formal verification",
+    "proof assistant",
+    "contracts",
+    "rust",
+    "tree-sitter"
+  ],
   "main": "./extension.js",
   "activationEvents": [],
   "contributes": {
     "languages": [
       {
         "id": "rattle",
-        "aliases": ["Rattle", "rattle"],
-        "extensions": [".rt"],
+        "aliases": [
+          "Rattle",
+          "rattle"
+        ],
+        "extensions": [
+          ".rt"
+        ],
         "configuration": "./language-configuration/rattle.json"
       },
       {
         "id": "antt",
-        "aliases": ["AnTT", "antt"],
-        "extensions": [".antt"],
+        "aliases": [
+          "AnTT",
+          "antt"
+        ],
+        "extensions": [
+          ".antt"
+        ],
         "configuration": "./language-configuration/antt.json"
       }
     ],
@@ -43,7 +73,9 @@
       {
         "scopeName": "rattle.contracts.injection",
         "path": "./syntaxes/injection.rattle.tmLanguage.json",
-        "injectTo": ["source.rattle"],
+        "injectTo": [
+          "source.rattle"
+        ],
         "embeddedLanguages": {
           "meta.embedded.block.antt": "antt"
         }
@@ -55,7 +87,10 @@
       }
     ],
     "snippets": [
-      { "language": "rattle", "path": "./snippets/rattle.json" }
+      {
+        "language": "rattle",
+        "path": "./snippets/rattle.json"
+      }
     ],
     "configuration": {
       "title": "Rattle & AnTT",
