@@ -1,0 +1,91 @@
+{
+  "name": "rattle-lang",
+  "displayName": "Rattle & AnTT",
+  "description": "Syntax highlighting for Rattle (.rt) with AnTT inside contracts, plus AnTT (.antt) with its language server.",
+  "version": "0.1.0",
+  "publisher": "christopherkarani",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/christopherkarani/rattle-editors"
+  },
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": ["Programming Languages", "Snippets"],
+  "keywords": ["rattle", "antt", "formal verification", "proof assistant", "rust"],
+  "main": "./extension.js",
+  "activationEvents": [],
+  "contributes": {
+    "languages": [
+      {
+        "id": "rattle",
+        "aliases": ["Rattle", "rattle"],
+        "extensions": [".rt"],
+        "configuration": "./language-configuration/rattle.json"
+      },
+      {
+        "id": "antt",
+        "aliases": ["AnTT", "antt"],
+        "extensions": [".antt"],
+        "configuration": "./language-configuration/antt.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "rattle",
+        "scopeName": "source.rattle",
+        "path": "./syntaxes/rattle.tmLanguage.json",
+        "embeddedLanguages": {
+          "meta.embedded.block.antt": "antt"
+        }
+      },
+      {
+        "scopeName": "rattle.contracts.injection",
+        "path": "./syntaxes/injection.rattle.tmLanguage.json",
+        "injectTo": ["source.rattle"],
+        "embeddedLanguages": {
+          "meta.embedded.block.antt": "antt"
+        }
+      },
+      {
+        "language": "antt",
+        "scopeName": "source.antt",
+        "path": "./syntaxes/antt.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      { "language": "rattle", "path": "./snippets/rattle.json" }
+    ],
+    "configuration": {
+      "title": "Rattle & AnTT",
+      "properties": {
+        "rattle.antt.languageServer": {
+          "type": "boolean",
+          "default": true,
+          "description": "Start `antt lsp` for .antt files (types on hover, go to definition, goals, diagnostics)."
+        },
+        "rattle.antt.path": {
+          "type": "string",
+          "default": "antt",
+          "description": "Path to the `antt` binary, built from the rattle repository's `antt/` folder."
+        }
+      }
+    },
+    "commands": [
+      {
+        "command": "rattle.antt.restart",
+        "title": "AnTT: Restart Language Server"
+      }
+    ]
+  },
+  "dependencies": {
+    "vscode-languageclient": "^9.0.1"
+  },
+  "devDependencies": {
+    "@vscode/vsce": "^3.2.1"
+  },
+  "scripts": {
+    "package": "vsce package"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "Function with a contract": {
+    "prefix": "fnc",
+    "body": [
+      "#[total]",
+      "pub fn ${1:name}(${2:x: u8}) -> ${3:u8}",
+      "    requires { ${4:⊤} }",
+      "    ensures { ${5:result ≡ x} }",
+      "{",
+      "    $0",
+      "}"
+    ],
+    "description": "A total function with requires and ensures"
+  },
+  "requires": { "prefix": "req", "body": "requires { $0 }", "description": "What each caller must prove" },
+  "ensures": { "prefix": "ens", "body": "ensures ${1:name} { $0 }", "description": "What holds when the function returns" },
+  "Ghost field": { "prefix": "ghostf", "body": "ghost ${1:name}: { $0 },", "description": "An invariant that only proofs see" },
+  "Ghost import": { "prefix": "ghostu", "body": "ghost { from ${1:Module} use ${2:name} };", "description": "Import AnTT names for contracts" },
+  "Model": {
+    "prefix": "model",
+    "body": [
+      "impl Model for ${1:Type} {",
+      "    ghost Value = { ${2:ℕ} };",
+      "    ghost ${1:Type} = { ${3:λ n. n} };",
+      "}"
+    ],
+    "description": "The mathematical value that contracts see"
+  },
+  "prove!": { "prefix": "prove", "body": "prove! { $0 };", "description": "State a fact once for later goals" },
+  "do / finally": { "prefix": "dofin", "body": ["do {", "    $1", "} finally {", "    $0", "}"], "description": "Run cleanup however the block ends" }
+}

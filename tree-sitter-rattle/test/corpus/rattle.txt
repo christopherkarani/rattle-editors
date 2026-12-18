@@ -1,0 +1,470 @@
+========================================
+Contracts
+========================================
+
+#[total]
+pub fn max(x: u8, y: u8) -> u8
+    ensures { result ≡ specs.larger x y }
+{
+    if x < y { y } else { x }
+}
+
+----------------------------------------
+
+(source_file
+  (attribute_item
+    (attribute
+      (identifier)))
+  (function_item
+    (visibility_modifier)
+    (identifier)
+    (parameters
+      (parameter
+        (identifier)
+        (primitive_type))
+      (parameter
+        (identifier)
+        (primitive_type)))
+    (primitive_type)
+    (contract
+      (contract_clause
+        (clause_keyword)
+        (antt_block
+          (antt))))
+    (block
+      (expression_statement
+        (if_expression
+          (binary_expression
+            (identifier)
+            (identifier))
+          (block
+            (identifier))
+          (else_clause
+            (block
+              (identifier))))))))
+
+========================================
+Named and starred clauses
+========================================
+
+fn find(items: &[u32], key: u32) -> Option<usize>
+    requires { length items.now < 100 }
+    ensures hit { (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }
+    ensures* miss { result ≡ None }
+    panics_only_if { ⊥ }
+{
+    None
+}
+
+----------------------------------------
+
+(source_file
+  (function_item
+    (identifier)
+    (parameters
+      (parameter
+        (identifier)
+        (reference_type
+          (array_type
+            (primitive_type))))
+      (parameter
+        (identifier)
+        (primitive_type)))
+    (generic_type
+      (type_identifier)
+      (type_arguments
+        (primitive_type)))
+    (contract
+      (contract_clause
+        (clause_keyword)
+        (antt_block
+          (antt)))
+      (contract_clause
+        (clause_keyword)
+        (identifier)
+        (antt_block
+          (antt)))
+      (contract_clause
+        (clause_keyword)
+        (identifier)
+        (antt_block
+          (antt)))
+      (contract_clause
+        (clause_keyword)
+        (antt_block
+          (antt))))
+    (block
+      (identifier))))
+
+========================================
+Nested braces in AnTT
+========================================
+
+fn f() ensures { record { a = {x} } ≡ r {- a { comment -} } {}
+
+----------------------------------------
+
+(source_file
+  (function_item
+    (identifier)
+    (parameters)
+    (contract
+      (contract_clause
+        (clause_keyword)
+        (antt_block
+          (antt))))
+    (block)))
+
+========================================
+Ghost items
+========================================
+
+ghost { from native.List use get_elem? as item_at };
+
+struct Even {
+    n: u8,
+    ghost even: { n % 2 ≡ 0 },
+}
+
+impl Model for Even {
+    ghost Value = { ℕ };
+    ghost gives: { Self → Type 0 } = { λ _. ⊤ };
+}
+
+----------------------------------------
+
+(source_file
+  (ghost_use
+    (antt_block
+      (antt)))
+  (struct_item
+    (type_identifier)
+    (field_declaration_list
+      (field_declaration
+        (field_identifier)
+        (primitive_type))
+      (ghost_field
+        (field_identifier)
+        (antt_block
+          (antt)))))
+  (impl_item
+    (type_identifier)
+    (type_identifier)
+    (declaration_list
+      (ghost_item
+        (identifier)
+        (antt_block
+          (antt)))
+      (ghost_item
+        (identifier)
+        (antt_block
+          (antt))
+        (antt_block
+          (antt))))))
+
+========================================
+Levels
+========================================
+
+fn view<level l>(&self, handle: Concrete) -> View
+    logic l
+    requires { (Owns {l}) self.now handle }
+{
+    self.known.view(handle)
+}
+
+fn arguments<level m, level n>() where n >= m + 1, logic n {}
+
+----------------------------------------
+
+(source_file
+  (function_item
+    (identifier)
+    (type_parameters
+      (level_parameter
+        (identifier)))
+    (parameters
+      (self_parameter
+        (self))
+      (parameter
+        (identifier)
+        (type_identifier)))
+    (type_identifier)
+    (where_clause
+      (logic_predicate
+        (identifier)))
+    (contract
+      (contract_clause
+        (clause_keyword)
+        (antt_block
+          (antt))))
+    (block
+      (call_expression
+        (field_expression
+          (field_expression
+            (self)
+            (field_identifier))
+          (field_identifier))
+        (arguments
+          (identifier)))))
+  (function_item
+    (identifier)
+    (type_parameters
+      (level_parameter
+        (identifier))
+      (level_parameter
+        (identifier)))
+    (parameters)
+    (where_clause
+      (level_bound
+        (identifier)
+        (level_expression
+          (identifier)
+          (integer_literal)))
+      (logic_predicate
+        (identifier)))
+    (block)))
+
+========================================
+Prove macro
+========================================
+
+fn f(a: u8, b: u8) -> u8 {
+    let (left, right) = (a / 2, b / 2);
+    prove! { left + right < 256 };
+    prove(left)
+}
+
+----------------------------------------
+
+(source_file
+  (function_item
+    (identifier)
+    (parameters
+      (parameter
+        (identifier)
+        (primitive_type))
+      (parameter
+        (identifier)
+        (primitive_type)))
+    (primitive_type)
+    (block
+      (let_declaration
+        (tuple_pattern
+          (identifier)
+          (identifier))
+        (tuple_expression
+          (binary_expression
+            (identifier)
+            (integer_literal))
+          (binary_expression
+            (identifier)
+            (integer_literal))))
+      (expression_statement
+        (macro_invocation
+          (prove_keyword)
+          (antt_block
+            (antt))))
+      (call_expression
+        (identifier)
+        (arguments
+          (identifier))))))
+
+========================================
+Pins
+========================================
+
+fn finish(pin self) {}
+fn poll(self: &pin mut Self, x: &pin const T) {
+    let pin mut timed = timed;
+    let r = &pin mut timed;
+}
+struct Wrapper(pin Inner);
+
+----------------------------------------
+
+(source_file
+  (function_item
+    (identifier)
+    (parameters
+      (self_parameter
+        (pinned_self)))
+    (block))
+  (function_item
+    (identifier)
+    (parameters
+      (parameter
+        (self)
+        (reference_type
+          (pin_specifier)
+          (type_identifier)))
+      (parameter
+        (identifier)
+        (reference_type
+          (pin_specifier)
+          (type_identifier))))
+    (block
+      (let_declaration
+        (pin_specifier)
+        (identifier)
+        (identifier))
+      (let_declaration
+        (identifier)
+        (reference_expression
+          (pin_specifier)
+          (identifier)))))
+  (struct_item
+    (type_identifier)
+    (ordered_field_declaration_list
+      (type_identifier))))
+
+========================================
+Assembly and safe functions
+========================================
+
+asm fn same(x: u8) -> u8
+    ensures { result ≡ x }
+    for "x86-64-v3" { specs.copy }
+{
+    x
+}
+
+unsafe extern "C" {
+    safe fn abs(x: i32) -> i32;
+    pub type Handle;
+}
+
+fn uses_asm(asm: &mut Assembler) { asm.emit(); }
+
+----------------------------------------
+
+(source_file
+  (function_item
+    (asm_fn)
+    (identifier)
+    (parameters
+      (parameter
+        (identifier)
+        (primitive_type)))
+    (primitive_type)
+    (contract
+      (contract_clause
+        (clause_keyword)
+        (antt_block
+          (antt)))
+      (contract_clause
+        (clause_keyword)
+        (string_literal
+          (string_content))
+        (antt_block
+          (antt))))
+    (block
+      (identifier)))
+  (foreign_mod_item
+    (extern_modifier
+      (string_literal
+        (string_content)))
+    (declaration_list
+      (function_signature_item
+        (safe_fn)
+        (identifier)
+        (parameters
+          (parameter
+            (identifier)
+            (primitive_type)))
+        (primitive_type))
+      (associated_type
+        (visibility_modifier)
+        (type_identifier))))
+  (function_item
+    (identifier)
+    (parameters
+      (parameter
+        (identifier)
+        (reference_type
+          (mutable_specifier)
+          (type_identifier))))
+    (block
+      (expression_statement
+        (call_expression
+          (field_expression
+            (identifier)
+            (field_identifier))
+          (arguments))))))
+
+========================================
+Do finally and named impls
+========================================
+
+impl Ord for Point as ByX {}
+
+fn g() {
+    do { a() } finally { b() }
+}
+
+----------------------------------------
+
+(source_file
+  (impl_item
+    (type_identifier)
+    (type_identifier)
+    (type_identifier)
+    (declaration_list))
+  (function_item
+    (identifier)
+    (parameters)
+    (block
+      (expression_statement
+        (do_finally_expression
+          (block
+            (call_expression
+              (identifier)
+              (arguments)))
+          (block
+            (call_expression
+              (identifier)
+              (arguments))))))))
+
+========================================
+Async block and closure clauses
+========================================
+
+fn h() {
+    let f = async move ensures { result ≡ 1 } { 1 };
+    let g = |x: u8| -> u8 requires { x < 9 } { x + 1 };
+}
+
+----------------------------------------
+
+(source_file
+  (function_item
+    (identifier)
+    (parameters)
+    (block
+      (let_declaration
+        (identifier)
+        (async_block
+          (contract
+            (contract_clause
+              (clause_keyword)
+              (antt_block
+                (antt))))
+          (block
+            (integer_literal))))
+      (let_declaration
+        (identifier)
+        (closure_expression
+          (closure_parameters
+            (parameter
+              (identifier)
+              (primitive_type)))
+          (primitive_type)
+          (contract
+            (contract_clause
+              (clause_keyword)
+              (antt_block
+                (antt))))
+          (block
+            (binary_expression
+              (identifier)
+              (integer_literal))))))))

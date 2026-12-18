@@ -1,0 +1,37 @@
+#![targets("x86_64-linux")]
+
+ghost { from native.List use get_elem? as item_at };
+
+/// An index that verified code keeps below the length.
+#[derive(Drop)]
+pub struct Cursor {
+    at: usize,
+    len: usize,
+    ghost in_bounds: { at ≤ len },
+}
+
+impl<T> Vec<T> {
+    /// No bounds check: each caller proves that the index is in bounds.
+    #[total]
+    pub fn at(&self, index: usize) -> &T
+        requires { index < length self.now }
+        ensures { specs.IsAt self.now index result.now }
+    {
+        unsafe { &*self.buffer.as_ptr().add(index) }
+    }
+}
+
+#[total]
+pub fn find(items: &[u32], key: u32) -> Option<usize>
+    ensures hit { (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }
+    ensures miss { result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }
+{
+    let mut i = 0;
+    while i < items.len() {
+        if items[i] == key {
+            return Some(i);
+        }
+        i += 1;
+    }
+    None
+}

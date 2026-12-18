@@ -1,0 +1,4 @@
+# what `tree-sitter build` writes
+/antt.so
+/antt.dylib
+/antt.wasm

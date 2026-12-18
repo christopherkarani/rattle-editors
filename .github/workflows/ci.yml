@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  grammars:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Rattle grammar
+        working-directory: tree-sitter-rattle
+        run: |
+          npm install
+          npx tree-sitter generate --abi 14
+          git diff --exit-code src/
+          npx tree-sitter test
+      - name: AnTT grammar
+        working-directory: tree-sitter-antt
+        run: |
+          npm install --no-save tree-sitter-cli@0.25
+          npx tree-sitter generate
+          npx tree-sitter test
+      - name: Every .rt file in anthropics/rattle
+        run: PATH="$PWD/tree-sitter-rattle/node_modules/.bin:$PATH" tools/check-corpus.sh
+
+  vscode:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Grammars are up to date
+        run: python3 tools/gen-textmate.py && git diff --exit-code vscode/syntaxes
+      - name: Package
+        working-directory: vscode
+        run: |
+          npm install
+          npx vsce package
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rattle-lang-vsix
+          path: vscode/*.vsix

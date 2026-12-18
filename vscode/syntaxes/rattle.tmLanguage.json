@@ -1,0 +1,11 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "Rattle",
+  "scopeName": "source.rattle",
+  "comment": "Rattle is Rust with contracts and ghost code. Rust's own grammar colors the code; injection.rattle.tmLanguage.json adds Rattle's forms and AnTT inside contracts.",
+  "patterns": [
+    {
+      "include": "source.rust"
+    }
+  ]
+}

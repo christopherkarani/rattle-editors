@@ -1,0 +1,41 @@
+# Add this to ~/.config/helix/languages.toml, then run:
+#   hx --grammar fetch && hx --grammar build
+# and copy the queries (see the README):
+#   mkdir -p ~/.config/helix/runtime/queries/{rattle,antt}
+#   cp tree-sitter-rattle/queries/*.scm ~/.config/helix/runtime/queries/rattle/
+#   cp tree-sitter-antt/queries/*.scm ~/.config/helix/runtime/queries/antt/
+
+[[language]]
+name = "rattle"
+scope = "source.rattle"
+injection-regex = "^rattle$"
+file-types = ["rt"]
+roots = ["MODULE.bazel", "BUILD.bazel"]
+comment-tokens = ["//", "///", "//!"]
+block-comment-tokens = { start = "/*", end = "*/" }
+indent = { tab-width = 4, unit = "    " }
+grammar = "rattle"
+
+[[grammar]]
+name = "rattle"
+source = { git = "https://github.com/christopherkarani/rattle-editors", rev = "main", subpath = "tree-sitter-rattle" }
+
+[[language]]
+name = "antt"
+scope = "source.antt"
+injection-regex = "^antt$"
+file-types = ["antt"]
+roots = ["MODULE.bazel", "antt.toml"]
+comment-tokens = ["--"]
+block-comment-tokens = { start = "{-", end = "-}" }
+indent = { tab-width = 2, unit = "  " }
+language-servers = ["antt"]
+grammar = "antt"
+
+[[grammar]]
+name = "antt"
+source = { git = "https://github.com/christopherkarani/rattle-editors", rev = "main", subpath = "tree-sitter-antt" }
+
+[language-server.antt]
+command = "antt"
+args = ["lsp"]
