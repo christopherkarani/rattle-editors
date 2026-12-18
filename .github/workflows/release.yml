@@ -1,10 +1,12 @@
 name: Release
 
-# Push a tag like v0.1.0 to build the extension, attach it to a GitHub release, and publish it.
+# Run it from the Actions tab (Release > Run workflow), or push a tag like v0.1.0. It builds the
+# extension, makes a GitHub release named after package.json's version, and publishes it.
 # Publishing needs repository secrets: VSCE_PAT for the VS Code Marketplace, OVSX_PAT for Open VSX
 # (used by VSCodium, Cursor and other forks). A missing secret skips that step.
 
 on:
+  workflow_dispatch:
   push:
     tags: ['v*']
 
@@ -27,14 +29,17 @@ jobs:
         run: |
           npm ci
           version="$(node -p "require('./package.json').version")"
-          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+          if [ "$GITHUB_REF_TYPE" = tag ] && [ "v$version" != "$GITHUB_REF_NAME" ]; then
             echo "Tag $GITHUB_REF_NAME does not match package.json version $version" >&2
             exit 1
           fi
+          echo "TAG=v$version" >> "$GITHUB_ENV"
           npx vsce package
       - name: GitHub release
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ env.TAG }}
+          target_commitish: ${{ github.sha }}
           files: vscode/*.vsix
           generate_release_notes: true
       - name: VS Code Marketplace
