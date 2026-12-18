@@ -5,7 +5,7 @@ Editor support for [Rattle](https://github.com/anthropics/rattle), the verified,
 Rattle files look like Rust, so Rust highlighting almost works. But every `requires`, `ensures`, `ghost` field and `prove!` holds AnTT, and Rust colors that text as if it were Rust. This repository gives you:
 
 - **A tree-sitter grammar for Rattle** (`.rt`) that parses **99.6% of the 8,002 `.rt` files** in the Rattle repository with no errors, and hands the AnTT inside contracts to AnTT's own grammar.
-- **A VS Code extension** with highlighting for `.rt` and `.antt`, contract snippets, and a client for AnTT's language server (`antt lsp`): types on hover, go to definition and goals in proof files.
+- **A VS Code extension** with highlighting for `.rt` and `.antt`, contract snippets, and a client for AnTT's language server (`antt lsp`): types on hover, go to definition, diagnostics and formatting in proof files.
 - **Neovim and Helix setups**, tested in Neovim 0.11.
 
 ![Before and after: Rust highlighting versus Rattle highlighting with AnTT inside contracts](https://raw.githubusercontent.com/christopherkarani/rattle-editors/main/assets/before-after.png)
@@ -32,15 +32,17 @@ You get:
 
 ### AnTT language server
 
-The extension starts `antt lsp` for `.antt` files when it can find the binary. AnTT builds with Cargo in a few minutes, without the hours-long Rattle bootstrap:
+The extension starts `antt lsp` for `.antt` files when it can find the binary. AnTT builds with Cargo on its own, without the hours-long Rattle bootstrap (about 15 minutes on 4 cores):
 
 ```sh
 git clone --depth 1 https://github.com/anthropics/rattle.git
 cd rattle/antt
-cargo build --release -p antt-cli
+cargo build --release -p antt
 ```
 
 Then put `target/release/antt` on your `PATH`, or set `rattle.antt.path` to it. Turn the server off with `rattle.antt.languageServer: false`.
+
+AnTT checks a file only as part of a library, so the server needs an `antt-project.json` in the file's folder or above it. For a scratch file, name it `Lib.antt` and put `{"name": "scratch", "src": "."}` beside it. The server tells you this in its diagnostics when the file is missing.
 
 ## Neovim
 

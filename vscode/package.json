@@ -63,7 +63,7 @@
         "rattle.antt.languageServer": {
           "type": "boolean",
           "default": true,
-          "description": "Start `antt lsp` for .antt files (types on hover, go to definition, goals, diagnostics)."
+          "description": "Start `antt lsp` for .antt files (types on hover, go to definition, diagnostics, formatting)."
         },
         "rattle.antt.path": {
           "type": "string",
