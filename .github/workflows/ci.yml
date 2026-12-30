@@ -20,6 +20,13 @@ jobs:
           npx tree-sitter generate --abi 14
           git diff --exit-code src/
           npx tree-sitter test
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+          cache-dependency-path: tree-sitter-rattle/go.sum
+      - name: Go binding
+        working-directory: tree-sitter-rattle
+        run: go test ./bindings/go
       - name: AnTT grammar
         working-directory: tree-sitter-antt
         run: |

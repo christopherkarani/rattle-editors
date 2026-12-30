@@ -100,6 +100,14 @@ AnTT text is one `antt` node, read by an external scanner that balances braces a
 
 Of the 32 files that still have an error, 9 are in Rattle's own tests of syntax errors. The rest use rarer forms: `macro_rules!` with Rattle's `derive()` arms, `pin` before a plain parameter name, negative const generic arguments and function pointer types as `where` bounds.
 
+### From Go
+
+```go
+import tree_sitter_rattle "github.com/christopherkarani/rattle-editors/tree-sitter-rattle/bindings/go"
+
+language := tree_sitter.NewLanguage(tree_sitter_rattle.Language())
+```
+
 ## Checking it yourself
 
 ```sh
